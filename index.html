@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#103d32"><title>40-Day Salah Challenge</title>
+<style>
+:root{--green:#103d32;--green2:#1d5948;--gold:#d7b56d;--bg:#f3f6f1;--ink:#18352d;--muted:#718078}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,sans-serif}.top{background:linear-gradient(145deg,#103d32,#22614c);color:#fff;padding:26px 20px 30px;border-radius:0 0 26px 26px}.toprow{display:flex;justify-content:space-between;align-items:center;color:#ead9aa;font-size:12px;letter-spacing:1px}.moon{font-size:27px}.top h1{font-size:25px;margin:18px 0 4px}.sub{color:#d4e1d9;font-size:13px}.dayrow{display:flex;justify-content:space-between;align-items:end;margin-top:25px}.day{font-size:28px;font-weight:700}.small{font-size:12px;color:#d4e1d9}.track{height:8px;background:#42685b;border-radius:10px;margin-top:12px;overflow:hidden}.fill{height:100%;background:var(--gold);width:0%;border-radius:10px}.wrap{padding:18px 16px 30px;max-width:560px;margin:auto}.summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}.stat,.panel,.prayer{background:#fff;border:1px solid #e4ebe4;border-radius:16px;padding:14px;box-shadow:0 3px 12px #163c2a0a}.stat b{display:block;font-size:22px;color:var(--green);margin-bottom:4px}.stat span{font-size:12px;color:var(--muted)}h2{font-size:17px;margin:18px 2px 10px}.prayer{margin-bottom:10px;padding:13px}.prayerhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px}.pname{font-weight:700}.ptime{font-size:12px;color:var(--muted)}.choices{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.choice{border:1px solid #dce6de;background:#f8faf7;color:#52645a;border-radius:9px;padding:9px 3px;font-size:10px;font-weight:600}.choice.active{background:var(--green);border-color:var(--green);color:white}.panel{margin-top:14px}.panel p{font-size:12px;color:var(--muted);line-height:1.5}.field{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #edf1ed;font-size:13px}.field:last-child{border:0}.field input{border:1px solid #dce6de;border-radius:8px;padding:7px;color:var(--green);background:#f8faf7}.btn{background:var(--green);color:white;border:0;border-radius:11px;padding:12px 15px;font-weight:700;width:100%;margin-top:12px}.secondary{background:#edf3ed;color:var(--green)}.calendar{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}.cell{aspect-ratio:1;border-radius:8px;background:#e5ebe5;display:grid;place-items:center;font-size:11px;color:#607167}.cell.done{background:#1d5948;color:white}.cell.today{outline:2px solid var(--gold)}.note{font-size:11px;color:var(--muted);text-align:center;margin:18px 8px}.tabs{display:flex;gap:8px;margin:12px 0}.tabs button{flex:1}.hidden{display:none}
+</style></head><body>
+<header class="top"><div class="toprow"><span>✦ YOUR DAILY WORSHIP JOURNEY</span><span class="moon">☾</span></div><h1>40-Day Salah Challenge</h1><div class="sub">Small steps. Steady worship. One day at a time.</div><div class="dayrow"><div><div class="small">YOUR JOURNEY</div><div class="day" id="dayLabel">Day 1 of 40</div></div><div style="text-align:right"><div class="day" id="percent">0%</div><div class="small">overall progress</div></div></div><div class="track"><div class="fill" id="progress"></div></div></header>
+<main class="wrap">
+<div class="summary"><div class="stat"><b id="todayCount">0 / 5</b><span>Prayers recorded today</span></div><div class="stat"><b id="daysCount">0 / 40</b><span>Days with all five recorded</span></div></div>
+<h2>Today's prayers</h2><div id="prayers"></div>
+<div class="panel"><h2 style="margin-top:0">40-day calendar</h2><p>Green days mean all five prayers have been recorded. Your progress is saved on this phone.</p><div class="calendar" id="calendar"></div></div>
+<div class="panel"><h2 style="margin-top:0">Prayer reminders</h2><p>Choose your local reminder times. Allow notifications when Android asks. Times are reminders you set yourself; they are not automatically calculated prayer times.</p><div id="times"></div><button class="btn" onclick="saveReminders()">Save & enable reminders</button><div id="reminderMsg" class="note"></div></div>
+<div class="panel"><h2 style="margin-top:0">Journey settings</h2><div class="field"><span>Start date</span><b id="startDate"></b></div><button class="btn secondary" onclick="resetJourney()">Start a new 40-day journey</button></div>
+<div class="note">May Allah make consistency easy and accept your worship. This tracker is a personal habit aid, not a measure of anyone's faith.</div>
+</main>
+<script>
+const names=['Fajr','Dhuhr','Asr','Maghrib','Isha'], statuses=['On time','With Jamaat','Qaza','Missed'], ids=[101,102,103,104,105];
+let data=JSON.parse(localStorage.getItem('salah40')||'null');
+if(!data){data={start:new Date().toISOString().slice(0,10),records:{},times:{Fajr:'05:00',Dhuhr:'13:00',Asr:'16:30',Maghrib:'18:00',Isha:'20:00'}};save()}
+function save(){localStorage.setItem('salah40',JSON.stringify(data))}
+function localKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function dateAt(day){let d=new Date(data.start+'T12:00:00');d.setDate(d.getDate()+day);return localKey(d)}
+function todayIndex(){let a=new Date(data.start+'T00:00:00'),b=new Date();b.setHours(0,0,0,0);return Math.floor((b-a)/86400000)}
+function currentKey(){return localKey(new Date())}
+function render(){
+ let idx=todayIndex(), day=Math.max(1,Math.min(40,idx+1)), key=currentKey(), rec=data.records[key]||{};
+ let count=names.filter(n=>rec[n]&&rec[n]!=='Missed').length, completeDays=0;
+ for(let i=0;i<40;i++){let r=data.records[dateAt(i)]||{};if(names.every(n=>r[n]&&r[n]!=='Missed'))completeDays++}
+ document.getElementById('dayLabel').textContent=idx<0?'Not started':idx>=40?'Challenge complete':`Day ${day} of 40`;
+ let pct=Math.round(completeDays/40*100);document.getElementById('percent').textContent=pct+'%';document.getElementById('progress').style.width=pct+'%';
+ document.getElementById('todayCount').textContent=count+' / 5';document.getElementById('daysCount').textContent=completeDays+' / 40';document.getElementById('startDate').textContent=data.start;
+ document.getElementById('prayers').innerHTML=names.map((n,i)=>`<div class="prayer"><div class="prayerhead"><span class="pname">${n}</span><span class="ptime">${data.times[n]||''}</span></div><div class="choices">${statuses.map(s=>`<button class="choice ${(rec[n]===s?'active':'')}" onclick="setStatus('${n}','${s}')">${s}</button>`).join('')}</div></div>`).join('');
+ document.getElementById('calendar').innerHTML=Array.from({length:40},(_,i)=>{let r=data.records[dateAt(i)]||{},done=names.every(n=>r[n]&&r[n]!=='Missed');return `<div class="cell ${done?'done':''} ${i===idx?'today':''}" title="${dateAt(i)}">${i+1}</div>`}).join('');
+ document.getElementById('times').innerHTML=names.map(n=>`<div class="field"><span>${n}</span><input type="time" id="time-${n}" value="${data.times[n]||'05:00'}"></div>`).join('');
+}
+function setStatus(n,s){let k=currentKey();data.records[k]=data.records[k]||{};data.records[k][n]=s;save();render()}
+function saveReminders(){names.forEach((n,i)=>{let t=document.getElementById('time-'+n).value;data.times[n]=t;if(window.SalahNative)SalahNative.schedule(n,t,ids[i])});save();document.getElementById('reminderMsg').textContent='Reminder times saved. Android may deliver them a little later to conserve battery.';render()}
+function resetJourney(){if(!confirm('Start a new 40-day challenge? Your current records will be cleared.'))return;data.start=currentKey();data.records={};save();render()}
+render();
+</script></body></html>
